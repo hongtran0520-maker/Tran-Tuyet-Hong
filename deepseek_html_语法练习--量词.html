@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量词填空挑战</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #4776E6, #8E54E9);
+        }
+        
+        /* 标题样式 */
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        h2 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        /* 关卡选择样式 */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .level-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .level-card:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+        
+        .level-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .level-card.locked:hover {
+            transform: none;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        /* 游戏界面样式 */
+        .question-container {
+            margin: 20px 0;
+        }
+        
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .input-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .answer-input {
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.2rem;
+            width: 100px;
+            text-align: center;
+            margin-right: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        /* 成就界面样式 */
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .achievement-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .achievement-card.earned {
+            background: rgba(255, 215, 0, 0.3);
+            border: 2px solid gold;
+        }
+        
+        .achievement-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .level-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .achievement-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+        
+        /* 隐藏类 */
+        .hidden {
+            display: none;
+        }
+        
+        /* 结果界面样式 */
+        .result-card {
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 3rem;
+            margin: 20px 0;
+            color: gold;
+        }
+        
+        .message {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        
+        /* 提示样式 */
+        .hint-text {
+            color: #ffcc00;
+            font-style: italic;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 欢迎界面 -->
+        <div id="welcome-screen" class="card">
+            <h1>量词填空挑战</h1>
+            <p style="text-align: center; margin-bottom: 20px; font-size: 1.2rem;">
+                测试你对中文量词的掌握程度！通过填空挑战，解锁成就，成为量词大师！
+            </p>
+            <div style="text-align: center;">
+                <button id="start-btn" class="btn">开始游戏</button>
+                <button id="achievements-btn" class="btn btn-secondary">查看成就</button>
+            </div>
+        </div>
+        
+        <!-- 关卡选择界面 -->
+        <div id="level-select-screen" class="card hidden">
+            <h2>选择关卡</h2>
+            <div class="level-grid" id="level-grid">
+                <!-- 关卡将通过JavaScript动态生成 -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="back-to-welcome" class="btn btn-secondary">返回</button>
+            </div>
+        </div>
+        
+        <!-- 游戏界面 -->
+        <div id="game-screen" class="card hidden">
+            <h2 id="level-title">关卡 1</h2>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+                <div class="stats">
+                    <span>题目: <span id="current-question">1</span>/20</span>
+                    <span>提示: <span id="hint-count">3</span>/3</span>
+                    <span>得分: <span id="current-score">0</span></span>
+                </div>
+            </div>
+            
+            <div class="question-container">
+                <div class="question" id="question-text">一（ ）苹果</div>
+                <div class="input-container">
+                    <input type="text" class="answer-input" id="answer-input" placeholder="输入量词">
+                    <button id="submit-btn" class="btn">提交</button>
+                </div>
+                <div id="hint-area" class="hint-text"></div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button id="hint-btn" class="btn btn-secondary">提示</button>
+                <button id="quit-game" class="btn btn-secondary">退出</button>
+            </div>
+        </div>
+        
+        <!-- 结果界面 -->
+        <div id="result-screen" class="card hidden">
+            <div class="result-card">
+                <h2>关卡完成</h2>
+                <div class="score" id="final-score">80</div>
+                <div class="message" id="result-message">恭喜！你通过了本关卡！</div>
+                <div id="new-achievements" style="margin-bottom: 20px;"></div>
+                <button id="next-level-btn" class="btn">下一关</button>
+                <button id="back-to-levels" class="btn btn-secondary">返回关卡选择</button>
+            </div>
+        </div>
+        
+        <!-- 成就界面 -->
+        <div id="achievements-screen" class="card hidden">
+            <h2>成就</h2>
+            <div class="achievement-grid" id="achievement-grid">
+                <!-- 成就将通过JavaScript动态生成 -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="back-from-achievements" class="btn btn-secondary">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据结构
+        const levels = [
+            {
+                id: 1,
+                name: "初级关卡",
+                questions: [
+                    { text: "一（ ）苹果", answer: "个" },
+                    { text: "一（ ）书", answer: "本" },
+                    { text: "一（ ）牛", answer: "头" },
+                    { text: "一（ ）鱼", answer: "条" },
+                    { text: "一（ ）花", answer: "朵" },
+                    { text: "一（ ）衣服", answer: "件" },
+                    { text: "一（ ）鞋", answer: "双" },
+                    { text: "一（ ）桌子", answer: "张" },
+                    { text: "一（ ）椅子", answer: "把" },
+                    { text: "一（ ）车", answer: "辆" },
+                    { text: "一（ ）马", answer: "匹" },
+                    { text: "一（ ）猫", answer: "只" },
+                    { text: "一（ ）狗", answer: "条" },
+                    { text: "一（ ）鸟", answer: "只" },
+                    { text: "一（ ）树", answer: "棵" },
+                    { text: "一（ ）草", answer: "棵" },
+                    { text: "一（ ）笔", answer: "支" },
+                    { text: "一（ ）纸", answer: "张" },
+                    { text: "一（ ）灯", answer: "盏" },
+                    { text: "一（ ）门", answer: "扇" }
+                ]
+            },
+            {
+                id: 2,
+                name: "中级关卡",
+                questions: [
+                    { text: "一（ ）画", answer: "幅" },
+                    { text: "一（ ）诗", answer: "首" },
+                    { text: "一（ ）歌", answer: "首" },
+                    { text: "一（ ）电影", answer: "部" },
+                    { text: "一（ ）筷子", answer: "双" },
+                    { text: "一（ ）袜子", answer: "双" },
+                    { text: "一（ ）手套", answer: "副" },
+                    { text: "一（ ）眼镜", answer: "副" },
+                    { text: "一（ ）对联", answer: "副" },
+                    { text: "一（ ）扑克", answer: "副" },
+                    { text: "一（ ）象棋", answer: "副" },
+                    { text: "一（ ）药", answer: "剂" },
+                    { text: "一（ ）心事", answer: "桩" },
+                    { text: "一（ ）交易", answer: "笔" },
+                    { text: "一（ ）心事", answer: "件" },
+                    { text: "一（ ）货物", answer: "批" },
+                    { text: "一（ ）心事", answer: "段" },
+                    { text: "一（ ）往事", answer: "段" },
+                    { text: "一（ ）心事", answer: "丝" },
+                    { text: "一（ ）希望", answer: "线" }
+                ]
+            },
+            {
+                id: 3,
+                name: "高级关卡",
+                questions: [
+                    { text: "一（ ）阳光", answer: "缕" },
+                    { text: "一（ ）炊烟", answer: "缕" },
+                    { text: "一（ ）头发", answer: "根" },
+                    { text: "一（ ）线", answer: "根" },
+                    { text: "一（ ）针", answer: "根" },
+                    { text: "一（ ）香", answer: "柱" },
+                    { text: "一（ ）旗", answer: "面" },
+                    { text: "一（ ）墙", answer: "堵" },
+                    { text: "一（ ）井", answer: "口" },
+                    { text: "一（ ）棺材", answer: "口" },
+                    { text: "一（ ）刀", answer: "把" },
+                    { text: "一（ ）伞", answer: "把" },
+                    { text: "一（ ）锁", answer: "把" },
+                    { text: "一（ ）钥匙", answer: "把" },
+                    { text: "一（ ）琴", answer: "架" },
+                    { text: "一（ ）飞机", answer: "架" },
+                    { text: "一（ ）桥", answer: "座" },
+                    { text: "一（ ）山", answer: "座" },
+                    { text: "一（ ）钟", answer: "座" },
+                    { text: "一（ ）佛像", answer: "尊" }
+                ]
+            }
+        ];
+
+        // 成就数据
+        const achievements = [
+            { id: "first_blood", name: "第一滴血", description: "通过第一关", icon: "🩸" },
+            { id: "half_way", name: "半途而废", description: "通过第二关", icon: "🚶" },
+            { id: "master", name: "量词大师", description: "通过所有关卡", icon: "👑" },
+            { id: "perfectionist", name: "完美主义者", description: "单关满分", icon: "⭐" },
+            { id: "persistent", name: "坚持不懈", description: "积分累计 ≥ 50", icon: "💪" },
+            { id: "self_reliant", name: "自力更生", description: "不使用提示通过一关", icon: "🙌" }
+        ];
+
+        // 游戏状态
+        let gameState = {
+            currentLevel: 1,
+            currentQuestion: 0,
+            score: 0,
+            hintsUsed: 0,
+            totalScore: 0,
+            unlockedLevels: [1],
+            earnedAchievements: []
+        };
+
+        // DOM 元素
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const levelSelectScreen = document.getElementById('level-select-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const achievementsScreen = document.getElementById('achievements-screen');
+
+        // 初始化游戏
+        function initGame() {
+            loadGameState();
+            renderLevelSelect();
+            renderAchievements();
+            
+            // 事件监听器
+            document.getElementById('start-btn').addEventListener('click', showLevelSelect);
+            document.getElementById('achievements-btn').addEventListener('click', showAchievements);
+            document.getElementById('back-to-welcome').addEventListener('click', showWelcome);
+            document.getElementById('back-from-achievements').addEventListener('click', showWelcome);
+            document.getElementById('quit-game').addEventListener('click', showLevelSelect);
+            document.getElementById('submit-btn').addEventListener('click', checkAnswer);
+            document.getElementById('hint-btn').addEventListener('click', showHint);
+            document.getElementById('next-level-btn').addEventListener('click', nextLevel);
+            document.getElementById('back-to-levels').addEventListener('click', showLevelSelect);
+            
+            // 回车键提交答案
+            document.getElementById('answer-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        }
+
+        // 加载游戏状态
+        function loadGameState() {
+            const savedState = localStorage.getItem('quantifierGameState');
+            if (savedState) {
+                gameState = JSON.parse(savedState);
+            }
+        }
+
+        // 保存游戏状态
+        function saveGameState() {
+            localStorage.setItem('quantifierGameState', JSON.stringify(gameState));
+        }
+
+        // 显示欢迎界面
+        function showWelcome() {
+            welcomeScreen.classList.remove('hidden');
+            levelSelectScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            achievementsScreen.classList.add('hidden');
+        }
+
+        // 显示关卡选择界面
+        function showLevelSelect() {
+            welcomeScreen.classList.add('hidden');
+            levelSelectScreen.classList.remove('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            achievementsScreen.classList.add('hidden');
+        }
+
+        // 显示游戏界面
+        function showGame(levelId) {
+            welcomeScreen.classList.add('hidden');
+            levelSelectScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            achievementsScreen.classList.add('hidden');
+            
+            startLevel(levelId);
+        }
+
+        // 显示结果界面
+        function showResult() {
+            welcomeScreen.classList.add('hidden');
+            levelSelectScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            achievementsScreen.classList.add('hidden');
+        }
+
+        // 显示成就界面
+        function showAchievements() {
+            welcomeScreen.classList.add('hidden');
+            levelSelectScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            achievementsScreen.classList.remove('hidden');
+        }
+
+        // 渲染关卡选择
+        function renderLevelSelect() {
+            const levelGrid = document.getElementById('level-grid');
+            levelGrid.innerHTML = '';
+            
+            levels.forEach(level => {
+                const levelCard = document.createElement('div');
+                levelCard.className = `level-card ${gameState.unlockedLevels.includes(level.id) ? '' : 'locked'}`;
+                levelCard.innerHTML = `
+                    <h3>${level.name}</h3>
+                    <p>关卡 ${level.id}</p>
+                `;
+                
+                if (gameState.unlockedLevels.includes(level.id)) {
+                    levelCard.addEventListener('click', () => showGame(level.id));
+                }
+                
+                levelGrid.appendChild(levelCard);
+            });
+        }
+
+        // 开始关卡
+        function startLevel(levelId) {
+            gameState.currentLevel = levelId;
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.hintsUsed = 0;
+            
+            updateGameUI();
+            showQuestion();
+        }
+
+        // 更新游戏界面
+        function updateGameUI() {
+            document.getElementById('level-title').textContent = `关卡 ${gameState.currentLevel}: ${levels[gameState.currentLevel - 1].name}`;
+            document.getElementById('current-question').textContent = gameState.currentQuestion + 1;
+            document.getElementById('hint-count').textContent = 3 - gameState.hintsUsed;
+            document.getElementById('current-score').textContent = gameState.score;
+            
+            const progress = (gameState.currentQuestion / 20) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').focus();
+            document.getElementById('hint-area').textContent = '';
+        }
+
+        // 显示当前问题
+        function showQuestion() {
+            const level = levels[gameState.currentLevel - 1];
+            const question = level.questions[gameState.currentQuestion];
+            
+            document.getElementById('question-text').textContent = question.text;
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answer-input').value.trim();
+            const level = levels[gameState.currentLevel - 1];
+            const correctAnswer = level.questions[gameState.currentQuestion].answer;
+            
+            if (userAnswer === correctAnswer) {
+                // 正确答案
+                gameState.score += 5; // 每道题5分，满分100分
+                document.getElementById('current-score').textContent = gameState.score;
+                
+                // 移动到下一题
+                gameState.currentQuestion++;
+                
+                if (gameState.currentQuestion < 20) {
+                    updateGameUI();
+                    showQuestion();
+                } else {
+                    finishLevel();
+                }
+            } else {
+                // 错误答案
+                alert(`回答错误！正确答案是：${correctAnswer}`);
+                
+                // 移动到下一题
+                gameState.currentQuestion++;
+                
+                if (gameState.currentQuestion < 20) {
+                    updateGameUI();
+                    showQuestion();
+                } else {
+                    finishLevel();
+                }
+            }
+        }
+
+        // 显示提示
+        function showHint() {
+            if (gameState.hintsUsed < 3) {
+                const level = levels[gameState.currentLevel - 1];
+                const correctAnswer = level.questions[gameState.currentQuestion].answer;
+                
+                document.getElementById('hint-area').textContent = `提示：量词的第一个字是 "${correctAnswer[0]}"`;
+                
+                gameState.hintsUsed++;
+                document.getElementById('hint-count').textContent = 3 - gameState.hintsUsed;
+                
+                // 使用提示会扣分
+                gameState.score = Math.max(0, gameState.score - 2);
+                document.getElementById('current-score').textContent = gameState.score;
+            } else {
+                alert('本关提示已用完！');
+            }
+        }
+
+        // 完成关卡
+        function finishLevel() {
+            // 更新总分
+            gameState.totalScore += gameState.score;
+            
+            // 显示结果
+            document.getElementById('final-score').textContent = gameState.score;
+            
+            let message = '';
+            if (gameState.score >= 40) { // 答对8题以上 (8*5=40)
+                message = '恭喜！你通过了本关卡！';
+                
+                // 解锁下一关
+                if (!gameState.unlockedLevels.includes(gameState.currentLevel + 1) && gameState.currentLevel < levels.length) {
+                    gameState.unlockedLevels.push(gameState.currentLevel + 1);
+                }
+                
+                // 检查成就
+                checkAchievements();
+            } else {
+                message = '很遗憾，你没有通过本关卡。需要答对至少8题才能通关。';
+            }
+            
+            document.getElementById('result-message').textContent = message;
+            
+            // 显示新获得的成就
+            const newAchievementsContainer = document.getElementById('new-achievements');
+            newAchievementsContainer.innerHTML = '';
+            
+            // 保存游戏状态
+            saveGameState();
+            
+            // 显示结果界面
+            showResult();
+        }
+
+        // 下一关
+        function nextLevel() {
+            if (gameState.currentLevel < levels.length) {
+                showGame(gameState.currentLevel + 1);
+            } else {
+                showLevelSelect();
+            }
+        }
+
+        // 检查成就
+        function checkAchievements() {
+            const newAchievements = [];
+            
+            // 第一滴血 - 通过第一关
+            if (gameState.currentLevel === 1 && gameState.score >= 40 && !gameState.earnedAchievements.includes('first_blood')) {
+                gameState.earnedAchievements.push('first_blood');
+                newAchievements.push(achievements.find(a => a.id === 'first_blood'));
+            }
+            
+            // 半途而废 - 通过第二关
+            if (gameState.currentLevel === 2 && gameState.score >= 40 && !gameState.earnedAchievements.includes('half_way')) {
+                gameState.earnedAchievements.push('half_way');
+                newAchievements.push(achievements.find(a => a.id === 'half_way'));
+            }
+            
+            // 量词大师 - 通过所有关卡
+            if (gameState.currentLevel === levels.length && gameState.score >= 40 && !gameState.earnedAchievements.includes('master')) {
+                gameState.earnedAchievements.push('master');
+                newAchievements.push(achievements.find(a => a.id === 'master'));
+            }
+            
+            // 完美主义者 - 单关满分
+            if (gameState.score === 100 && !gameState.earnedAchievements.includes('perfectionist')) {
+                gameState.earnedAchievements.push('perfectionist');
+                newAchievements.push(achievements.find(a => a.id === 'perfectionist'));
+            }
+            
+            // 坚持不懈 - 积分累计 ≥ 50
+            if (gameState.totalScore >= 50 && !gameState.earnedAchievements.includes('persistent')) {
+                gameState.earnedAchievements.push('persistent');
+                newAchievements.push(achievements.find(a => a.id === 'persistent'));
+            }
+            
+            // 自力更生 - 不使用提示通过一关
+            if (gameState.hintsUsed === 0 && gameState.score >= 40 && !gameState.earnedAchievements.includes('self_reliant')) {
+                gameState.earnedAchievements.push('self_reliant');
+                newAchievements.push(achievements.find(a => a.id === 'self_reliant'));
+            }
+            
+            // 显示新获得的成就
+            if (newAchievements.length > 0) {
+                const newAchievementsContainer = document.getElementById('new-achievements');
+                newAchievementsContainer.innerHTML = '<h3>新获得成就：</h3>';
+                
+                newAchievements.forEach(achievement => {
+                    const achievementElement = document.createElement('div');
+                    achievementElement.className = 'achievement-card earned';
+                    achievementElement.innerHTML = `
+                        <div class="achievement-icon">${achievement.icon}</div>
+                        <h4>${achievement.name}</h4>
+                        <p>${achievement.description}</p>
+                    `;
+                    newAchievementsContainer.appendChild(achievementElement);
+                });
+            }
+            
+            // 更新成就界面
+            renderAchievements();
+        }
+
+        // 渲染成就
+        function renderAchievements() {
+            const achievementGrid = document.getElementById('achievement-grid');
+            achievementGrid.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const isEarned = gameState.earnedAchievements.includes(achievement.id);
+                
+                const achievementCard = document.createElement('div');
+                achievementCard.className = `achievement-card ${isEarned ? 'earned' : ''}`;
+                achievementCard.innerHTML = `
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <h4>${achievement.name}</h4>
+                    <p>${achievement.description}</p>
+                    <p>${isEarned ? '已获得' : '未获得'}</p>
+                `;
+                
+                achievementGrid.appendChild(achievementCard);
+            });
+        }
+
+        // 初始化游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
